@@ -19,3 +19,13 @@ A versão de laboratório preserva os sete módulos React. O modo demonstração
 
 ## Desenvolvimento
 `npm ci`, copie .env.example para .env.local e configure as variáveis, então `npm run dev`; `npm run build` compila o projeto.
+
+## Atualização V3.1 — ciclo de compras integrado
+- Catálogo fictício com 24 SKUs (matérias-primas, embalagens, MRO, higiene e segurança); o docente escolhe item, quantidade, prioridade e justificativa. Seis RCs iniciais no começo de uma nova operação.
+- Cada RC mantém seu próprio estado `operations[rcId]`: entradas e validação MRP, auditorias documentais, dossiês, cotações, históricos de conversa, acordo comercial e rascunho de PO.
+- Homologação com seis critérios ponderados, IQF mínimo 80 e bloqueio por requisito crítico. Três candidatos por grupo; dois potencialmente habilitados e um reprovado. A análise e os fornecedores são fictícios para fins pedagógicos.
+- Negociação com contrapropostas estruturadas (preço, prazo, pagamento, frete), justificativa em texto livre e respostas simuladas por regras. Não há IA generativa externa; o texto livre fica registrado, e os parâmetros comerciais determinam a resposta.
+- O aluno deve montar o PO a partir dos documentos de referência. A emissão valida fornecedor/item/quantidade/cotação/prazo/pagamento/frete/destino e orçamento; PO único por RC. O custo é estimado, sem impostos/desembaraço detalhados. Saving considera a diferença do custo cotado inicial para o negociado; câmbio aplicado na emissão.
+- A torre inbound preserva os cinco marcos sincronizados, mas agora acompanha os pedidos reais do aluno, não um pedido fictício fixo. O docente pode iniciar novo ciclo após chegar ao marco 5; os pedidos emitidos no meio de um ciclo acompanham os próximos comandos até completarem os cinco marcos.
+- Compatibilidade: RCs de turmas antigas continuam disponíveis; um snapshot legado guarda a referência do fluxo anterior, mas as etapas de auditoria e negociação precisam ser refeitas no novo fluxo porque não possuíam os dados necessários. Recomenda-se uma nova turma para validar a V3.1. Nenhuma migração de tabelas é necessária.
+- Verificação das regras: `node --test tests/procurement.test.js`.
