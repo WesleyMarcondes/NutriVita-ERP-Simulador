@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   LayoutDashboard, Calculator, Globe, Mail, ShoppingCart, Truck, FileText, 
   CheckCircle, XCircle, Info, Send, ArrowRight, Search, Building2, Package, 
-  ShieldCheck, AlertTriangle, Clock, BookOpen, Plus
+  ShieldCheck, AlertTriangle, Clock, BookOpen, Plus, Compass
 } from 'lucide-react';
 
 // DADOS INSTITUCIONAIS E CONSTANTES
@@ -130,8 +130,11 @@ const SUPPLIER_CATALOGS = {
   ]
 };
 
-export default function App() {
-  const [currentTab, setCurrentTab] = useState(0);
+export default function App({ lab = null }) {
+  const saved = lab?.member?.snapshot || {};
+  const studentName = lab?.member?.display_name || 'Wesley Marcondes';
+  const room = lab?.room;
+  const [currentTab, setCurrentTab] = useState(Object.hasOwn(saved, 'currentTab') ? saved.currentTab : 0);
   const [isMissionControlOpen, setIsMissionControlOpen] = useState(false);
   const [activeKpiModal, setActiveKpiModal] = useState(null);
   const [showIncotermsModal, setShowIncotermsModal] = useState(false);
@@ -141,7 +144,7 @@ export default function App() {
   const [showNewSupplierModal, setShowNewSupplierModal] = useState(false);
 
   // KPIs
-  const [kpis, setKpis] = useState({
+  const [kpis, setKpis] = useState(Object.hasOwn(saved, 'kpis') ? saved.kpis : {
     budget: 150000,
     saving: 14500,
     serviceLevel: 98,
@@ -149,32 +152,32 @@ export default function App() {
   });
 
   // Trilha de Aprendizagem
-  const [trailStage, setTrailStage] = useState(1);
-  const [trailText, setTrailText] = useState("Estágio 1 de 6 (Dossiê Lido & Dashboard Ativo)");
-  const [trailProgress, setTrailProgress] = useState(16);
+  const [trailStage, setTrailStage] = useState(Object.hasOwn(saved, 'trailStage') ? saved.trailStage : 1);
+  const [trailText, setTrailText] = useState(Object.hasOwn(saved, 'trailText') ? saved.trailText : "Estágio 1 de 6 (Dossiê Lido & Dashboard Ativo)");
+  const [trailProgress, setTrailProgress] = useState(Object.hasOwn(saved, 'trailProgress') ? saved.trailProgress : 16);
 
   // RCs
-  const [requisitions, setRequisitions] = useState(INITIAL_RCS);
-  const [selectedRcId, setSelectedRcId] = useState('RC-101');
+  const [requisitions, setRequisitions] = useState(Object.hasOwn(saved, 'requisitions') ? saved.requisitions : INITIAL_RCS);
+  const [selectedRcId, setSelectedRcId] = useState(Object.hasOwn(saved, 'selectedRcId') ? saved.selectedRcId : 'RC-101');
 
   // MRP State
   const activeRc = requisitions.find(r => r.id === selectedRcId) || requisitions[0];
   const activeMrpCtx = MRP_CONTEXTS[activeRc.itemType] || MRP_CONTEXTS.cacau;
-  const [mrpInputs, setMrpInputs] = useState({ cm: '', lt: '', emin: '', lote: '' });
-  const [isMrpValidated, setIsMrpValidated] = useState(false);
-  const [mrpValidationMsg, setMrpValidationMsg] = useState('');
+  const [mrpInputs, setMrpInputs] = useState(Object.hasOwn(saved, 'mrpInputs') ? saved.mrpInputs : { cm: '', lt: '', emin: '', lote: '' });
+  const [isMrpValidated, setIsMrpValidated] = useState(Object.hasOwn(saved, 'isMrpValidated') ? saved.isMrpValidated : false);
+  const [mrpValidationMsg, setMrpValidationMsg] = useState(Object.hasOwn(saved, 'mrpValidationMsg') ? saved.mrpValidationMsg : '');
 
   // Homologação de Fornecedores
-  const [suppliers, setSuppliers] = useState([
+  const [suppliers, setSuppliers] = useState(Object.hasOwn(saved, 'suppliers') ? saved.suppliers : [
     { id: 'cacau', name: 'Cacau Global Corp', origin: 'Gana (Internacional)', raw: 'Massa de Cacau 100%', iqf: 100, status: 'Homologado' },
     { id: 'vale', name: 'Vale Lácteos S/A', origin: 'Minas Gerais (Brasil)', raw: 'Whey Protein Concentrado 80%', iqf: 0, status: 'Auditoria Pendente' },
     { id: 'polipack', name: 'Polipack Embalagens', origin: 'São Paulo (Brasil)', raw: 'Filme Stretch 500mm MRO', iqf: 75, status: 'Homologado' }
   ]);
-  const [auditChecks, setAuditChecks] = useState({ alvara: false, cnd: false, haccp: false, fin: false });
-  const [newSupplierForm, setNewSupplierForm] = useState({ name: '', origin: 'Nacional', raw: 'Matéria-Prima' });
+  const [auditChecks, setAuditChecks] = useState(Object.hasOwn(saved, 'auditChecks') ? saved.auditChecks : { alvara: false, cnd: false, haccp: false, fin: false });
+  const [newSupplierForm, setNewSupplierForm] = useState(Object.hasOwn(saved, 'newSupplierForm') ? saved.newSupplierForm : { name: '', origin: 'Nacional', raw: 'Matéria-Prima' });
 
   // Webmail Corporativo
-  const [emails, setEmails] = useState([
+  const [emails, setEmails] = useState(Object.hasOwn(saved, 'emails') ? saved.emails : [
     {
       id: 1,
       from: "Jean-Paul Mensah <comercial@cacauglobal.com>",
@@ -182,7 +185,7 @@ export default function App() {
       showRcBtn: false,
       unread: false,
       history: [],
-      body: `Prezado Analista Wesley Marcondes,\n\nInformamos nossa cotação oficial para o lote de 1.000 kg de Massa de Cacau Fina 100%:\n- Preço Unitário Base: US$ 4.20/kg\n- Modal: Marítimo com Incoterm FOB Porto de Tema (Gana)\n- Lead Time estimado: 5 dias úteis até o desembarque em Santos\n- Condição de pagamento: 30 dias DDL\n\nCaso deseje negociar a alteração do Incoterm para CIF ou desconto para fechamento imediato do pedido, favor responder este e-mail.\n\nAtenciosamente,\nJean-Paul Mensah\nGerente de Contas Internacionais | Cacau Global Export Corp`
+      body: `Prezado Analista ${studentName},\n\nInformamos nossa cotação oficial para o lote de 1.000 kg de Massa de Cacau Fina 100%:\n- Preço Unitário Base: US$ 4.20/kg\n- Modal: Marítimo com Incoterm FOB Porto de Tema (Gana)\n- Lead Time estimado: 5 dias úteis até o desembarque em Santos\n- Condição de pagamento: 30 dias DDL\n\nCaso deseje negociar a alteração do Incoterm para CIF ou desconto para fechamento imediato do pedido, favor responder este e-mail.\n\nAtenciosamente,\nJean-Paul Mensah\nGerente de Contas Internacionais | Cacau Global Export Corp`
     },
     {
       id: 2,
@@ -191,7 +194,7 @@ export default function App() {
       showRcBtn: true,
       unread: false,
       history: [],
-      body: `Prezado Wesley (Suprimentos),\n\nA linha de produção de achocolatados e barras proteicas teve um aumento de demanda de 25% para a campanha de fim de ano. Nosso estoque de segurança cobrirá apenas mais 4 dias úteis.\n\nSolicito a emissão de uma Requisição de Compra (RC) emergencial de 2.500 kg de Cacau em Pó Alcalino 100% para não pararmos os turnos da próxima semana.\n\nFavor formalizar a RC no sistema assim que possível.\n\nAtenciosamente,\nRoberto Lima\nCoordenador de PCP | NutriVita Foods S/A`
+      body: `Prezado ${studentName} (Suprimentos),\n\nA linha de produção de achocolatados e barras proteicas teve um aumento de demanda de 25% para a campanha de fim de ano. Nosso estoque de segurança cobrirá apenas mais 4 dias úteis.\n\nSolicito a emissão de uma Requisição de Compra (RC) emergencial de 2.500 kg de Cacau em Pó Alcalino 100% para não pararmos os turnos da próxima semana.\n\nFavor formalizar a RC no sistema assim que possível.\n\nAtenciosamente,\nRoberto Lima\nCoordenador de PCP | NutriVita Foods S/A`
     },
     {
       id: 3,
@@ -203,25 +206,25 @@ export default function App() {
       body: `Olá Compras,\n\nConstatamos em inventário rotativo que restam somente 12 bobinas de filme stretch automático no setor de paletização.\nFavor providenciar a emissão de PO complementar com a Polipack para evitarmos gargalos na expedição.\n\nAtenciosamente,\nCarlos Andrade\nLíder de Almoxarifado Central | NutriVita Foods`
     }
   ]);
-  const [selectedMailId, setSelectedMailId] = useState(1);
-  const [mailReplyInput, setMailReplyInput] = useState('');
-  const [webmailCountdown, setWebmailCountdown] = useState(null);
-  const [hasWebmailBadge, setHasWebmailBadge] = useState(false);
+  const [selectedMailId, setSelectedMailId] = useState(Object.hasOwn(saved, 'selectedMailId') ? saved.selectedMailId : 1);
+  const [mailReplyInput, setMailReplyInput] = useState(Object.hasOwn(saved, 'mailReplyInput') ? saved.mailReplyInput : '');
+  const [webmailCountdown, setWebmailCountdown] = useState(Object.hasOwn(saved, 'webmailCountdown') ? saved.webmailCountdown : null);
+  const [hasWebmailBadge, setHasWebmailBadge] = useState(Object.hasOwn(saved, 'hasWebmailBadge') ? saved.hasWebmailBadge : false);
 
   // PO Form
-  const [poSupplier, setPoSupplier] = useState('Cacau Global Corp');
-  const [catalogSearch, setCatalogSearch] = useState('');
-  const [selectedSku, setSelectedSku] = useState(SUPPLIER_CATALOGS['Cacau Global Corp'][2]);
-  const [poQty, setPoQty] = useState(1000);
-  const [poModal, setPoModal] = useState('Marítimo');
-  const [poIncoterm, setPoIncoterm] = useState('FOB');
+  const [poSupplier, setPoSupplier] = useState(Object.hasOwn(saved, 'poSupplier') ? saved.poSupplier : 'Cacau Global Corp');
+  const [catalogSearch, setCatalogSearch] = useState(Object.hasOwn(saved, 'catalogSearch') ? saved.catalogSearch : '');
+  const [selectedSku, setSelectedSku] = useState(Object.hasOwn(saved, 'selectedSku') ? saved.selectedSku : SUPPLIER_CATALOGS['Cacau Global Corp'][2]);
+  const [poQty, setPoQty] = useState(Object.hasOwn(saved, 'poQty') ? saved.poQty : 1000);
+  const [poModal, setPoModal] = useState(Object.hasOwn(saved, 'poModal') ? saved.poModal : 'Marítimo');
+  const [poIncoterm, setPoIncoterm] = useState(Object.hasOwn(saved, 'poIncoterm') ? saved.poIncoterm : 'FOB');
 
   // Follow-up & Inbound Transit
-  const [inboundStage, setInboundStage] = useState(1); // 1 a 5
-  const [inboundSecondsLeft, setInboundSecondsLeft] = useState(35);
-  const [isAutoTransitActive, setIsAutoTransitActive] = useState(true);
-  const [hasFollowupBadge, setHasFollowupBadge] = useState(false);
-  const [followupNotes, setFollowupNotes] = useState([
+  const [inboundStage, setInboundStage] = useState(Object.hasOwn(saved, 'inboundStage') ? saved.inboundStage : 1); // 1 a 5
+  const [inboundSecondsLeft, setInboundSecondsLeft] = useState(Object.hasOwn(saved, 'inboundSecondsLeft') ? saved.inboundSecondsLeft : 35);
+  const [isAutoTransitActive, setIsAutoTransitActive] = useState(Object.hasOwn(saved, 'isAutoTransitActive') ? saved.isAutoTransitActive : true);
+  const [hasFollowupBadge, setHasFollowupBadge] = useState(Object.hasOwn(saved, 'hasFollowupBadge') ? saved.hasFollowupBadge : false);
+  const [followupNotes, setFollowupNotes] = useState(Object.hasOwn(saved, 'followupNotes') ? saved.followupNotes : [
     `[Hoje, 10:50] Pedido PO #2026-0042 emitido e transmitido eletronicamente via Webmail ao exportador.`
   ]);
 
@@ -259,7 +262,7 @@ export default function App() {
     etaDays = "1 a 2 dias úteis (Expresso)";
   }
 
-  const poUnitPrice = selectedSku?.price || 21.42;
+  const poUnitPrice = (selectedSku?.price || 21.42) * (room && poSupplier === 'Cacau Global Corp' ? Number(room.usd_rate) / 5.10 : 1);
   const poTotalOrder = (poUnitPrice * poQty) + ((freightPerUnit + insurancePerUnit) * poQty);
 
   // TICKER WEBMAIL PERSISTENTE EM SEGUNDO PLANO
@@ -268,12 +271,12 @@ export default function App() {
     if (webmailCountdown <= 0) {
       // Conclui resposta da IA
       let supplierName = "Jean-Paul Mensah (Cacau Global)";
-      let responseText = "Prezado Wesley,\n\nAgradecemos sua contraproposta técnica. Aceitamos conceder 3.5% de desconto no lote ou assumir parte das taxas portuárias. O prazo de entrega de 5 dias úteis permanece garantido após a emissão da PO oficial.\n\nAtenciosamente,\nJean-Paul Mensah";
+      let responseText = "Prezado " + studentName + ",\n\nAgradecemos sua contraproposta técnica. Aceitamos conceder 3.5% de desconto no lote ou assumir parte das taxas portuárias. O prazo de entrega de 5 dias úteis permanece garantido após a emissão da PO oficial.\n\nAtenciosamente,\nJean-Paul Mensah";
       let savingIncrement = 1200;
 
       if (selectedMailId === 2) {
         supplierName = "Roberto Lima (PCP)";
-        responseText = "Wesley, obrigado pelo retorno imediato! O alinhamento dos prazos salvou o planejamento do turno.\n\nAtenciosamente,\nRoberto Lima";
+        responseText = studentName + ", obrigado pelo retorno imediato! O alinhamento dos prazos salvou o planejamento do turno.\n\nAtenciosamente,\nRoberto Lima";
         savingIncrement = 0;
       } else if (selectedMailId === 3) {
         supplierName = "Carlos Andrade (Almoxarifado)";
@@ -321,7 +324,7 @@ export default function App() {
 
   // CRONÔMETRO INBOUND DE TRÂNSITO EM SEGUNDO PLANO
   useEffect(() => {
-    if (!isAutoTransitActive || inboundStage >= 5) return;
+    if (room || !isAutoTransitActive || inboundStage >= 5) return;
 
     if (inboundSecondsLeft <= 0) {
       setInboundSecondsLeft(35);
@@ -334,7 +337,7 @@ export default function App() {
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [inboundSecondsLeft, isAutoTransitActive, inboundStage]);
+  }, [inboundSecondsLeft, isAutoTransitActive, inboundStage, room?.id]);
 
   const advanceKanbanMilestone = () => {
     if (inboundStage >= 5) return;
@@ -371,9 +374,12 @@ export default function App() {
 
     if (nextStage === 5) {
       setKpis(prev => ({ ...prev, occupation: Math.min(100, prev.occupation + 12) }));
-      setRequisitions(prev => prev.map(r => r.itemType === 'cacau' ? { ...r, status: 'Atendido / Concluído ✓' } : r));
-      setTrailText("Estágio 6 de 6 Concluído (Mercadoria em Estoque!)");
-      setTrailProgress(100);
+      setRequisitions(prev => prev.map(r => (room ? r.id === selectedRcId && r.status.includes('Emitida') : r.itemType === 'cacau') ? { ...r, status: 'Atendido / Concluído ✓' } : r));
+      if (!room || trailProgress >= 83) {
+        setTrailStage(6);
+        setTrailText("Estágio 6 de 6 Concluído (Mercadoria em Estoque!)");
+        setTrailProgress(100);
+      }
     }
   };
 
@@ -442,7 +448,7 @@ export default function App() {
 
     const newReply = {
       type: 'sent',
-      sender: 'Wesley Marcondes (NutriVita Compras)',
+      sender: studentName + ' (NutriVita Compras)',
       time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
       text: mailReplyInput.trim()
     };
@@ -469,6 +475,58 @@ export default function App() {
     setShowPoSuccessModal(true);
   };
 
+  // The room holds shared commands; the student's state remains private.
+  const reconciledStage = useRef(inboundStage);
+  useEffect(() => {
+    if (!room) return;
+    setRequisitions(prev => {
+      const existing = new Set(prev.map(r=>r.id));
+      const additions = (room.demands || []).filter(r=>!existing.has(r.id));
+      return additions.length ? [...additions.reverse(),...prev] : prev;
+    });
+    setIsAutoTransitActive(false);
+    if (room.inbound_stage > inboundStage && reconciledStage.current <= inboundStage) {
+      reconciledStage.current = inboundStage + 1;
+      advanceKanbanMilestone();
+    }
+  }, [room?.id, room?.revision, inboundStage]);
+  useEffect(() => {
+    if (room && inboundStage === 5 && trailProgress === 83) {
+      setRequisitions(prev=>prev.map(r=>r.id===selectedRcId&&r.status.includes('Emitida')?{...r,status:'Atendido / Concluído ✓'}:r));
+      setTrailStage(6);
+      setTrailProgress(100);
+      setTrailText("Estágio 6 de 6 Concluído (Mercadoria em Estoque!)");
+    }
+  }, [room?.id, inboundStage, trailProgress]);
+
+  // Keep a bounded, private snapshot. Serialize writes to avoid overwriting newer progress.
+  const liveSnapshot = useRef({});
+  liveSnapshot.current = { currentTab, kpis, trailStage, trailText, trailProgress, requisitions, selectedRcId, mrpInputs, isMrpValidated, mrpValidationMsg, suppliers, auditChecks, newSupplierForm, emails, selectedMailId, mailReplyInput, webmailCountdown, hasWebmailBadge, poSupplier, catalogSearch, selectedSku, poQty, poModal, poIncoterm, inboundStage, inboundSecondsLeft, isAutoTransitActive, hasFollowupBadge, followupNotes };
+  const savedJson = useRef(JSON.stringify(saved));
+  const lastSave = useRef(0);
+  const inFlight = useRef(null);
+  const flushSave = async force => {
+    if (!lab) return true;
+    if (inFlight.current) { if(!force) return false; await inFlight.current; }
+    const snapshot = liveSnapshot.current;
+    const json=JSON.stringify(snapshot);
+    if (!force && json===savedJson.current && Date.now()-lastSave.current<20000) return true;
+    const pending=lab.save(snapshot); inFlight.current=pending;
+    try {
+      const ok=await pending;
+      if(ok){savedJson.current=json;lastSave.current=Date.now();}
+      return ok;
+    } finally { if(inFlight.current===pending)inFlight.current=null; }
+  };
+  useEffect(()=>{
+    if (!room) return;
+    const timer=setInterval(()=>void flushSave(false),2500);
+    void flushSave(false);
+    return()=>clearInterval(timer);
+  },[room?.id]);
+  const exitLab = async () => {
+    if (await flushSave(true) || confirm('Não foi possível salvar. Sair mesmo assim?')) lab.onExit();
+  };
   const pendingRcsCount = requisitions.filter(r => r.status === 'Pendente' || r.status.includes('Análise')).length;
 
   return (
@@ -508,22 +566,23 @@ export default function App() {
         {/* Perfil do Usuário / Analista */}
         <div className="flex items-center gap-4">
           <div className="text-right hidden sm:block">
-            <span className="font-bold text-slate-800 text-xs block">Wesley Marcondes</span>
-            <span className="text-xs text-slate-500">Analista de Suprimentos Pleno • Matrícula #4829</span>
+            <span className="font-bold text-slate-800 text-xs block">{studentName}</span>
+            <span className="text-xs text-slate-500">{room ? room.title : "Analista de Suprimentos Pleno • Matrícula #4829"}</span>
           </div>
           <div className="w-8 h-8 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold flex items-center justify-center text-xs">
-            WM
+            {studentName.split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase()}
           </div>
-          <button 
+          {room ? <button onClick={exitLab} className="bg-slate-800 text-white px-3 py-2 rounded-lg text-xs font-bold">Sair da turma</button> : <button 
             onClick={() => setIsMissionControlOpen(true)}
             className="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
           >
             <Clock size={16} className="text-emerald-400" />
             Mission Control
-          </button>
+          </button>}
         </div>
       </header>
 
+      {room && <div className="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border-y border-emerald-200 text-emerald-900 text-xs font-semibold px-5 py-2"><span>Turma {room.code} · {lab.connected ? "Tempo real ativo" : "Sincronização periódica"}</span><span>USD R$ {Number(room.usd_rate).toFixed(2)} · EUR R$ {Number(room.eur_rate).toFixed(2)}</span><span role="status">{lab.saveStatus}</span></div>}
       <div className="flex-1 flex overflow-hidden">
         {/* SIDEBAR DE NAVEGAÇÃO */}
         <aside className="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0">
@@ -1218,7 +1277,7 @@ export default function App() {
                             <span className="font-bold text-slate-900 block text-xs">{item.name}</span>
                             <span className="text-[11px] text-slate-500">SKU: {item.sku} • MOQ: {item.moq} un</span>
                           </div>
-                          <strong className="text-emerald-700 text-sm">R$ {item.price.toFixed(2)}</strong>
+                          <strong className="text-emerald-700 text-sm">R$ {(item.price * (room && poSupplier === "Cacau Global Corp" ? Number(room.usd_rate)/5.10 : 1)).toFixed(2)}</strong>
                         </div>
                       ))}
                   </div>
@@ -1302,7 +1361,7 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="px-3 py-1.5 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-xs flex items-center gap-2 shadow-xs">
                     <Clock size={16} className="text-blue-600 animate-spin" />
-                    <span>Trânsito Orgânico: Próximo marco em <strong className="text-blue-700">{inboundStage >= 5 ? "Carga Guardada ✓" : `${inboundSecondsLeft}s`}</strong></span>
+                    <span>{room ? "Trânsito controlado pelo professor: " : "Trânsito Orgânico: Próximo marco em "}<strong className="text-blue-700">{inboundStage >= 5 ? "Carga Guardada ✓" : room ? "Aguardando próximo marco" : `${inboundSecondsLeft}s`}</strong></span>
                   </div>
                 </div>
               </div>
@@ -1576,7 +1635,7 @@ export default function App() {
       )}
 
       {/* MISSION CONTROL FLUTUANTE (DOCENTE) */}
-      {isMissionControlOpen && (
+      {!room && isMissionControlOpen && (
         <div className="fixed inset-y-0 right-0 w-[440px] bg-slate-950 text-white shadow-2xl p-6 overflow-y-auto z-50 border-l border-slate-800 space-y-6">
           <div className="flex justify-between items-center border-b border-slate-800 pb-3">
             <div>
@@ -1665,3 +1724,4 @@ export default function App() {
     </div>
   );
 }
+
