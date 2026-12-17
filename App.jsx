@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {INITIAL_RCS,CATEGORIES,productFor} from './procurement.js';
 import {DemandForm,ProcurementFlow,Inbound} from './ProcurementFlow.jsx';
+import InventoryHistory from './InventoryHistory.jsx';
 import { 
   LayoutDashboard, Calculator, Globe, Mail, ShoppingCart, Truck, FileText, 
   CheckCircle, XCircle, Info, Send, ArrowRight, Search, Building2, Package, 
@@ -15,7 +16,8 @@ const TAB_NAMES = [
   "3. Homologação & IQF",
   "4. Webmail Corporativo",
   "5. Emissão de Pedidos (PO)",
-  "6. Torre de Follow-up"
+  "6. Torre de Follow-up",
+  "Inteligência de Estoques"
 ];
 
 const KPI_HELP = {
@@ -208,6 +210,11 @@ export default function App({lab=null}) {
               {pendingRcsCount > 0 && (
                 <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">{pendingRcsCount}</span>
               )}
+            </button>
+
+            <button onClick={() => handleSwitchTab(7)} aria-current={currentTab===7?'page':undefined}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition ${currentTab===7?'bg-emerald-50 text-emerald-800 font-semibold':'text-slate-700 hover:bg-slate-50 font-medium'}`}>
+              <Package size={16} className={currentTab===7?'text-emerald-700':'text-slate-500'}/> Inteligência de Estoques
             </button>
 
             <button 
@@ -429,6 +436,7 @@ export default function App({lab=null}) {
           )}
 
           {currentTab>=2&&currentTab<=5&&<ProcurementFlow tab={currentTab} rc={activeRc} requisitions={requisitions} onSelect={selectRC} op={op} onUpdate={onUpdate} onAdvance={handleSwitchTab} onIssue={issueOrder} room={room} budget={kpis.budget} studentName={studentName}/>}
+          {currentTab===7&&<InventoryHistory/>}
           {currentTab===6&&<Inbound orders={orders} room={room} inboundStage={inboundStage} inboundSecondsLeft={inboundSecondsLeft} onOpenOrder={id=>{selectRC(id);handleSwitchTab(5)}}/>}
         </main>
       </div>

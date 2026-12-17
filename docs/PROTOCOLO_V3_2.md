@@ -1,0 +1,44 @@
+# Protocolo de evolução — NutriVita ERP V3.2
+
+**Base:** V3.1, branch `v3-laboratorio`, commit `f507807ab9442a9f002b35955f0db8acbade9036`. Wesley confirmou que a V3.1 funcionou em seu teste (requisição até follow-up, acesso aluno/docente). A confirmação é um relato do docente, não um relatório automatizado de rede.
+
+## Processo de liberação
+1. Implementar exclusivamente a etapa em uma branch de testes.
+2. Executar `node --test tests/*.test.js` e `npm run build`.
+3. Publicar preview Vercel, sem promover para produção; testar com turma nova para isolar os snapshots dos alunos.
+4. Registrar o resultado de cada caso manual, inclusive falhas. Corrigir na mesma etapa e repetir regressão.
+5. Avançar somente após aceite explícito do docente. Não modificar a versão estável nem o esquema do banco sem necessidade e teste.
+
+## Etapa 1 — Base histórica de consumo e custos (implementada; aceite pendente)
+
+Escopo: catálogo já existente de 24 SKUs; 12 meses operacionais com 22 dias úteis por mês (calendário simulado, não calendário civil); 288 registros fictícios de consumo e custo histórico unitário em BRL. O consumo é sazonal e reconcilia com o consumo médio diário do MRP no total anual; custos históricos são armazenados em centavos, com pequenas variações em torno do preço de referência. O histórico é fixo e reproduzível, não movimentações efetivamente realizadas na simulação. O menu Inteligência de Estoques permite consultar os dados por SKU, descrição e categoria. A consulta é somente leitura e não interfere no orçamento, nas requisições, nos pedidos ou no fluxo da V3.1.
+
+### Testes automatizados locais
+- A01: 24 SKUs canônicos, 12 registros por SKU, com código/categoria/unidade preservados — PASS.
+- A02: consumo mensal inteiro e positivo, com variação; soma anual = CM × 264 dias úteis — PASS.
+- A03: custos centesimais positivos, próximos ao referencial e variáveis — PASS.
+- A04: repetibilidade, SKU desconhecido rejeitado, catálogo canônico não alterável por argumentos — PASS.
+- A05: renderização inicial do catálogo (24 materiais, 12 linhas, 288 registros) — PASS; interação real ainda pendente.
+- R01–R05: cinco testes de regressão de catálogo/requisições/MRP/auditoria/negociação/PO — PASS.
+- Compilação Vite — PASS; aviso não bloqueante de bundle superior a 500 kB.
+
+### Casos manuais para o docente
+| ID | Ação | Resultado esperado | Status |
+|---|---|---|---|
+| M01 | Criar turma de teste e acessar como aluno em navegador separado; abrir Inteligência de Estoques | Tela abre com 24 materiais e 288 registros | Pendente |
+| M02 | Buscar `cacau` e selecionar MP-001 | Somente itens correspondentes; detalhe com 12 meses e unidade kg | Pendente |
+| M03 | Limpar busca, selecionar categoria MRO; abrir MRO-002 | Rolamento inox; 12 registros, unidade un; custos em BRL | Pendente |
+| M04 | Buscar código inexistente; limpar a busca | Mensagem de nenhum material; catálogo volta sem erro | Pendente |
+| M05 | Voltar à Dashboard, iniciar RC e alternar entre estoque e MRP | Requisição e estado MRP preservados; nenhum impacto em orçamento ou progresso | Pendente |
+| M06 | Recarregar página e abrir novamente o mesmo SKU; comparar em dois alunos | Mesmo histórico fictício, sem divergência; projetos de compra individuais | Pendente |
+| M07 | Completar uma RC até follow-up numa turma nova | Emissão e acompanhamento continuam operacionais; professor visualiza evolução | Pendente |
+
+Resultado do docente: pendente. Se falhar algum caso, informar ID, descrição, navegador e mensagem/print sem dados pessoais de alunos. Não liberar a etapa 2 antes de corrigirmos e obtermos aceite.
+
+## Etapas seguintes (planejadas)
+- **2 — Motor ABC:** calcular valor anual como soma de quantidade consumida × custo unitário mensal, ordenar por valor, calcular percentuais e acumulados; limites configuráveis; convenção de fronteira e empates documentada/testada.
+- **3 — Interface pedagógica:** construção pelo aluno no modo aprendizagem, cálculo automático no profissional; validação, gráfico e feedback.
+- **4 — Integração de compras:** cobertura de estoque, criticidade independente da ABC, prioridades e políticas justificáveis nas requisições e MRP; homologação, cotação, PO e follow-up preservados.
+- **5 — Controle docente:** configuração de turma, registro de decisões, rubrica, verificação em múltiplos navegadores; documentação final.
+
+Cada etapa terá seu próprio protocolo automatizado, regressão, teste manual e aceite separado. Nenhuma dessas etapas posteriores foi implementada nesta entrega.
