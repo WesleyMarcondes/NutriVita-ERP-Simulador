@@ -2,12 +2,13 @@ import React, {useState} from 'react';
 import {Package, Search, CalendarDays} from 'lucide-react';
 import {CATEGORIES} from './procurement.js';
 import {INVENTORY_HISTORY,inventoryPosition} from './inventoryHistory.js';
+import InventoryABC from './InventoryABC.jsx';
 const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const qty=n=>n.toLocaleString('pt-BR');
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const sumCosts=rows=>rows.reduce((n,r)=>n+r.totalCostCents,0);
 const stat='bg-white border border-slate-200 rounded-xl p-4';
-export default function InventoryHistory({orders=[]}){
+function HistoryDetail({orders=[]}){
   const [query,setQuery]=useState('');
   const [category,setCategory]=useState('Todas');
   const [sku,setSku]=useState(INVENTORY_HISTORY[0].id);
@@ -37,4 +38,14 @@ export default function InventoryHistory({orders=[]}){
       </div><div className="overflow-x-auto"><table className="w-full text-sm text-left whitespace-nowrap"><thead className="bg-slate-50 text-slate-600"><tr><th className="px-3 py-3">Período</th><th className="px-3 py-3 text-right">Dias úteis</th><th className="px-3 py-3 text-right">Consumo ({selected.unit})</th><th className="px-3 py-3 text-right">Custo unitário</th><th className="px-3 py-3 text-right">Custo total do consumo</th></tr></thead><tbody className="divide-y divide-slate-100">{selected.months.map(m=><tr key={m.monthNumber}><td className="px-3 py-2.5 font-medium">{m.month}</td><td className="px-3 py-2.5 text-right tabular-nums">{m.workingDays}</td><td className="px-3 py-2.5 text-right tabular-nums">{qty(m.quantity)}</td><td className="px-3 py-2.5 text-right tabular-nums">{money(m.unitCostCents)}</td><td className="px-3 py-2.5 text-right tabular-nums font-medium">{money(m.totalCostCents)}</td></tr>)}</tbody><tfoot className="bg-emerald-50 font-bold text-slate-900"><tr><td className="px-3 py-3">Total anual</td><td className="px-3 py-3 text-right">{selected.months.reduce((n,m)=>n+m.workingDays,0)}</td><td className="px-3 py-3 text-right">{qty(annual)}</td><td className="px-3 py-3 text-right">—</td><td className="px-3 py-3 text-right text-emerald-800">{money(sumCosts(selected.months))}</td></tr></tfoot></table></div><p className="border-t border-slate-200 px-4 py-3 text-xs text-slate-500">Consumo histórico × custo unitário do mês. A base fictícia de consumo não altera o saldo atual, orçamento ou pedidos existentes.</p></>:<p className="p-8 text-sm text-slate-500">Selecione um material para consultar o histórico.</p>}</div>
     </div>
   </section>
+}
+
+export default function InventoryHistory({orders=[]}){
+ const [view,setView]=useState('history');
+ return <div className="space-y-5">
+   <nav aria-label="Inteligência de estoques" className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+    {[['history','Histórico e saldo'],['abc','Curva ABC']].map(([id,label])=><button type="button" key={id} aria-current={view===id?'page':undefined} className={'rounded-lg px-4 py-2 text-sm font-semibold border '+(view===id?'bg-emerald-100 border-emerald-500 text-emerald-900':'bg-white border-slate-200 text-slate-600 hover:bg-slate-50')} onClick={()=>setView(id)}>{label}</button>)}
+   </nav>
+   {view==='history'?<HistoryDetail orders={orders}/>:<InventoryABC/>}
+ </div>
 }

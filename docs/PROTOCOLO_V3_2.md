@@ -60,3 +60,16 @@ O docente informou que os testes da versão com 48 SKUs e custos funcionaram apa
 - O complemento é exato, inclusive para RCs personalizadas não divisíveis pelo consumo diário ou inferiores a um dia de consumo. A quantidade aprovada na RC, a validação e o fluxo de compras permanecem idênticos.
 - Campos continuam vazios nas requisições novas; fórmulas de PP/EMax ficam recolhidas como apoio opcional; gráfico e indicadores continuam atualizando de acordo com a entrada do aluno.
 - Teste manual: selecionar uma RC nova, reconstruir os quatro parâmetros sem consultar respostas, verificar rejeição de valores incorretos e validar os corretos; repetir com quantidade não múltipla do consumo e conferir a etapa de homologação.
+
+## Etapa 2 — Motor e painel de referência ABC (implementada)
+
+O docente confirmou o ajuste pedagógico do MRP. Esta etapa implementa a análise automática de referência, antes da interface de aprendizagem e das políticas de integração de compras.
+
+- Base financeira: soma de quantidade mensal × custo histórico unitário do mês, em centavos, para os 12 meses. A classificação não usa o saldo atual nem soma quantidades de unidades diferentes.
+- Ordenação decrescente de valor anual; empate por SKU crescente. Percentual individual = valor anual / total; percentual acumulado = soma acumulada / total. A classificação usa centavos e limites exatos, não a porcentagem arredondada na interface.
+- Limites iniciais de 80% para A e 95% para A+B, ambos configuráveis em números inteiros (0 < A < B < 100). O SKU que cruza o limite permanece na classe que está sendo completada; o próximo inicia a seguinte. Zero valor vai para C. As proporções resultantes não são forçadas.
+- Resultado base: R$ 10.758.553,48 de consumo anual; A: 21 SKUs (81,85%); B: 13 (13,45%); C: 14 (4,70%). A seleção de filtros não altera os percentuais nem os limites da classificação geral.
+- Interface: Inteligência de Estoques > Curva ABC, com resumo por classe, Pareto (barras de valor e linha acumulada, eixos separados), ranking de 48 itens e controles de limite. A classificação continua somente leitura; não modifica Supabase, saldo, pedidos e operações existentes.
+- Testes: 18 casos automatizados (incluindo 4 do ABC), compilação Vite aprovada; aviso não bloqueante de tamanho do bundle.
+- Validação manual: ABC01 abrir a aba e conferir total e última linha 100%; ABC02 alterar limites para 70/90 e restaurar; ABC03 filtrar classe e buscar SKU, conferir ranking global preservado; ABC04 conferir histórico e MRP após navegar; ABC05 conferir Pareto e as classes de fronteira em desktop e mobile.
+- Próxima etapa: interface pedagógica com dados parcialmente preenchidos, ordenação, cálculos e validação das respostas, antes de integrar políticas de estoque/compras e painel docente.
