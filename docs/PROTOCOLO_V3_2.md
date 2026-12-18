@@ -42,3 +42,12 @@ Resultado do docente: pendente. Se falhar algum caso, informar ID, descrição, 
 - **5 — Controle docente:** configuração de turma, registro de decisões, rubrica, verificação em múltiplos navegadores; documentação final.
 
 Cada etapa terá seu próprio protocolo automatizado, regressão, teste manual e aceite separado. Nenhuma dessas etapas posteriores foi implementada nesta entrega.
+
+## Complemento da etapa 1 — catálogo e valorização (V3.2)
+
+- Catálogo ampliado para 48 SKUs, com 576 registros mensais. Os 24 códigos anteriores e as respectivas regras de compra foram preservados.
+- Histórico: custo mensal = consumo × custo unitário histórico; total anual = soma dos 12 meses. Valores monetários calculados em centavos.
+- Posição de estoque pedagógica: saldo inicial simulado + pedidos recebidos (etapa 5), valorizado pelo preço de referência do catálogo. Não corresponde a custo contábil médio nem executa baixas de produção.
+- Novos itens integrados ao cadastro de RC, planejamento e cotação com os grupos de fornecedores já existentes. Preços, consumos, lead times e lotes são hipóteses didáticas, não cotações reais.
+- Validação local: 12 testes automatizados e build Vite aprovados. Os casos manuais M01–M07 passam a considerar 48 materiais e 576 registros; acrescente M08: confrontar o custo mensal e o total anual; M09: concluir um recebimento e verificar aumento do saldo e valor do SKU, sem alterar o histórico.
+- Próxima etapa: motor ABC, após aceite do docente no preview integrado.

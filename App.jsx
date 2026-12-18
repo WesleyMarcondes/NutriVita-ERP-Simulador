@@ -436,7 +436,7 @@ export default function App({lab=null}) {
           )}
 
           {currentTab>=2&&currentTab<=5&&<ProcurementFlow tab={currentTab} rc={activeRc} requisitions={requisitions} onSelect={selectRC} op={op} onUpdate={onUpdate} onAdvance={handleSwitchTab} onIssue={issueOrder} room={room} budget={kpis.budget} studentName={studentName}/>}
-          {currentTab===7&&<InventoryHistory/>}
+          {currentTab===7&&<InventoryHistory orders={orders}/>}
           {currentTab===6&&<Inbound orders={orders} room={room} inboundStage={inboundStage} inboundSecondsLeft={inboundSecondsLeft} onOpenOrder={id=>{selectRC(id);handleSwitchTab(5)}}/>}
         </main>
       </div>

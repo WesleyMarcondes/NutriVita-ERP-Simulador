@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PRODUCTS} from '../procurement.js';
-import {INVENTORY_HISTORY, historyFor, DAYS_PER_MONTH} from '../inventoryHistory.js';
+import {INVENTORY_HISTORY, historyFor, DAYS_PER_MONTH, inventoryPosition} from '../inventoryHistory.js';
 
-test('24 SKUs canônicos, 12 meses por SKU e 288 registros únicos',()=>{
- assert.equal(INVENTORY_HISTORY.length,24);
+test('48 SKUs canônicos, 12 meses por SKU e 576 registros únicos',()=>{
+ assert.equal(INVENTORY_HISTORY.length,48);
  assert.deepEqual(INVENTORY_HISTORY.map(p=>p.id),PRODUCTS.map(p=>p.id));
- assert.equal(INVENTORY_HISTORY.flatMap(p=>p.months).length,288);
+ assert.equal(INVENTORY_HISTORY.flatMap(p=>p.months).length,576);
  for(const row of INVENTORY_HISTORY){
    assert.equal(row.months.length,12);
    assert.equal(new Set(row.months.map(m=>m.monthNumber)).size,12);
@@ -34,4 +34,19 @@ test('base reproduzível e SKU desconhecido rejeitado; não modifica catálogo',
  for(const p of PRODUCTS){assert.deepEqual(historyFor(p),historyFor({...p,cm:999,basePrice:999}));}
  assert.throws(()=>historyFor({id:'INVALIDO'}),/SKU desconhecido/);
  assert.deepEqual(historyFor(PRODUCTS[0]),INVENTORY_HISTORY[0].months);
+});
+
+test('custos mensais e anuais reconciliam em centavos',()=>{
+ for(const p of INVENTORY_HISTORY) {
+  for(const m of p.months) assert.equal(m.totalCostCents,m.quantity*m.unitCostCents);
+  assert(Number.isSafeInteger(p.months.reduce((n,m)=>n+m.totalCostCents,0)));
+ }
+});
+test('saldo e valor de referência incluem somente recebimentos concluídos do SKU',()=>{
+ const base=inventoryPosition();
+ const updated=inventoryPosition([{stage:4,productId:'MP-001',qty:500},{stage:5,productId:'MP-001',qty:100},{stage:5,productId:'MP-002',qty:20}]);
+ assert.equal(updated[0].quantity,base[0].quantity+100);
+ assert.equal(updated[1].quantity,base[1].quantity+20);
+ assert.equal(updated[2].quantity,base[2].quantity);
+ assert.equal(updated[0].totalCostCents,updated[0].quantity*updated[0].unitCostCents);
 });

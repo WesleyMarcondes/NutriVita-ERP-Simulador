@@ -23,7 +23,32 @@ const rows = [
  ['HIG-001','Detergente alcalino industrial','Higiene e segurança','L',20,4,3,200,14.50,'higiene','Higienização'],
  ['HIG-002','Sanitizante para superfícies','Higiene e segurança','L',10,3,2,100,18.90,'higiene','Qualidade / Higienização'],
  ['HIG-003','Luvas nitrílicas descartáveis','Higiene e segurança','caixas',8,5,3,80,29,'higiene','Segurança do Trabalho'],
- ['HIG-004','Toucas descartáveis','Higiene e segurança','pacotes',10,3,2,100,12.30,'higiene','Produção / Qualidade']
+ ['HIG-004','Toucas descartáveis','Higiene e segurança','pacotes',10,3,2,100,12.30,'higiene','Produção / Qualidade'],
+ // Complemento do portfólio industrial de snacks proteicos, chocolates e derivados.
+ ['MP-012','Manteiga de cacau desodorizada','Matéria-prima','kg',45,12,5,500,48.60,'cacau','Produção / PCP'],
+ ['MP-013','Whey protein isolado 90%','Matéria-prima','kg',35,10,4,400,78.90,'lacteos','Produção / PCP'],
+ ['MP-014','Proteína isolada de soja 90%','Matéria-prima','kg',65,8,3,700,25.80,'ingredientes','Produção / PCP'],
+ ['MP-015','Caseinato de cálcio','Matéria-prima','kg',12,9,4,150,42.50,'lacteos','Produção / PCP'],
+ ['MP-016','Xarope de glicose 80 °Brix','Matéria-prima','kg',180,5,3,2000,5.70,'ingredientes','Produção / PCP'],
+ ['MP-017','Maltodextrina DE 10–12','Matéria-prima','kg',95,6,3,1000,8.30,'ingredientes','Produção / PCP'],
+ ['MP-018','Inulina em pó (fibra solúvel)','Matéria-prima','kg',25,10,4,300,34.90,'ingredientes','Produção / PCP'],
+ ['MP-019','Lecitina de girassol grau alimentício','Matéria-prima','kg',6,10,4,75,32.50,'ingredientes','Produção / PCP'],
+ ['MP-020','Amendoim torrado granulado','Matéria-prima','kg',110,5,3,1200,13.80,'ingredientes','Produção / PCP'],
+ ['MP-021','Flocos de arroz crocante','Matéria-prima','kg',75,6,3,800,11.60,'ingredientes','Produção / PCP'],
+ ['MP-022','Sal refinado grau alimentício','Matéria-prima','kg',8,3,2,100,1.80,'ingredientes','Produção / PCP'],
+ ['MP-023','Polpa de banana congelada','Matéria-prima','kg',45,4,2,500,9.40,'congelados','Produção / PCP'],
+ ['EM-006','Filme flow-pack BOPP metalizado 180 mm','Embalagem','kg',55,12,4,600,27.50,'embalagem','Produção / Envase'],
+ ['EM-007','Cartucho cartonado para 12 barras de 45 g','Embalagem','un',900,12,4,10000,1.15,'embalagem','Produção / Envase'],
+ ['EM-008','Pote PET 900 g grau alimentício','Embalagem','un',350,10,4,4000,3.20,'embalagem','Produção / Envase'],
+ ['EM-009','Tampa rosca PP para pote 900 g','Embalagem','un',350,9,4,4000,0.72,'embalagem','Produção / Envase'],
+ ['EM-010','Selo de indução para pote 900 g','Embalagem','un',350,8,3,4000,0.24,'embalagem','Produção / Envase'],
+ ['EM-011','Etiqueta logística térmica 100 × 150 mm','Embalagem','un',160,5,2,2000,0.42,'embalagem','Expedição'],
+ ['MRO-005','Correia transportadora PU grau alimentício','MRO','m',1,12,3,15,285,'mro','Manutenção'],
+ ['MRO-006','Junta de silicone sanitária DN 50','MRO','un',2,7,3,25,24.70,'mro','Manutenção'],
+ ['MRO-007','Resistência seladora 400 mm','MRO','un',1,10,3,12,147,'mro','Manutenção'],
+ ['MRO-008','Sensor fotoelétrico 24 V CC','MRO','un',1,15,4,15,385,'mro','Manutenção'],
+ ['HIG-005','Ácido peracético para higienização','Higiene e segurança','L',12,5,3,150,22.40,'higiene','Qualidade / Higienização'],
+ ['HIG-006','Avental impermeável lavável','Higiene e segurança','un',3,5,2,40,34.50,'higiene','Segurança do Trabalho']
 ];
 const reasons={
  'Matéria-prima':'Repor a cobertura de produção prevista para o próximo ciclo, evitando interrupções da linha.',

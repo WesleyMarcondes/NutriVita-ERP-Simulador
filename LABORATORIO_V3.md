@@ -21,7 +21,7 @@ A versão de laboratório preserva os sete módulos React. O modo demonstração
 `npm ci`, copie .env.example para .env.local e configure as variáveis, então `npm run dev`; `npm run build` compila o projeto.
 
 ## Atualização V3.1 — ciclo de compras integrado
-- Catálogo fictício com 24 SKUs (matérias-primas, embalagens, MRO, higiene e segurança); o docente escolhe item, quantidade, prioridade e justificativa. Seis RCs iniciais no começo de uma nova operação.
+- Catálogo fictício com 48 SKUs na V3.2 (24 na V3.1) (matérias-primas, embalagens, MRO, higiene e segurança); o docente escolhe item, quantidade, prioridade e justificativa. Seis RCs iniciais no começo de uma nova operação.
 - Cada RC mantém seu próprio estado `operations[rcId]`: entradas e validação MRP, auditorias documentais, dossiês, cotações, históricos de conversa, acordo comercial e rascunho de PO.
 - Homologação com seis critérios ponderados, IQF mínimo 80 e bloqueio por requisito crítico. Três candidatos por grupo; dois potencialmente habilitados e um reprovado. A análise e os fornecedores são fictícios para fins pedagógicos.
 - Negociação com contrapropostas estruturadas (preço, prazo, pagamento, frete), justificativa em texto livre e respostas simuladas por regras. Não há IA generativa externa; o texto livre fica registrado, e os parâmetros comerciais determinam a resposta.

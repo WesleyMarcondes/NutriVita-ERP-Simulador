@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PRODUCTS,INITIAL_RCS,makeRC,productFor,suppliersFor,auditResult,CRITERIA,mrpExpected,validateMRP,mrpValues,initialQuote,termsFor,negotiate,quoteRate,quoteTotal,checkPO} from '../procurement.js';
 
-test('24 SKUs and 6 starter RCs have distinct IDs, groups and valid replenishment parameters',()=>{
- assert.equal(PRODUCTS.length,24);assert.equal(new Set(PRODUCTS.map(p=>p.id)).size,24);assert.equal(INITIAL_RCS.length,6);
+test('48 SKUs and 6 starter RCs have distinct IDs, groups and valid replenishment parameters',()=>{
+ assert.equal(PRODUCTS.length,48);assert.equal(new Set(PRODUCTS.map(p=>p.id)).size,48);assert.equal(INITIAL_RCS.length,6);
  for(const p of PRODUCTS){
   const rc=makeRC(p.id,{id:'TEST',quantity:p.lot});
   assert.equal(productFor(rc).id,p.id);
