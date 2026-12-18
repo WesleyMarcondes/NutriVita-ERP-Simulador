@@ -85,3 +85,7 @@ Implementação somente leitura sobre a base operacional validada. ABC e Indicad
 ### Fase 3 de demandas — Central e Webmail
 
 Nova tabela independente para solicitações gerenciais e caixas individuais, com segurança RLS testada em transação revertida. Composição manual/automática e distribuição por professor, resposta textual única e acompanhamento; demonstração local. 34 testes e build aprovados. O editor interno de relatórios fica para fase 4. Produção/main não alterada.
+
+### Fase 4 de demandas — Editor e notificações
+
+Alertas internos para novas demandas/RCs, prazo próximo e vencido, sem bloquear a operação. Editor estruturado com tabela manual, gráfico comparável, prévia, rascunho e entrega definitiva. Migração aditiva lab_report_documents com RLS e testes transacionais de privacidade e imutabilidade. 38 testes locais e build aprovados. A fase seguinte será modo profissional versus aprendizagem; avaliação e PDF posteriores.

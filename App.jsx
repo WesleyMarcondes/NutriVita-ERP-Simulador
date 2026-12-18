@@ -3,6 +3,7 @@ import {INITIAL_RCS,CATEGORIES,productFor} from './procurement.js';
 import {DemandForm,ProcurementFlow,Inbound} from './ProcurementFlow.jsx';
 import InventoryHistory from './InventoryHistory.jsx';
 import {ReportInbox,useStudentReportMail} from './ReportMail.jsx';
+import OperationalAlerts,{useOperationalAlerts} from './OperationalAlerts.jsx';
 import { 
   LayoutDashboard, Calculator, Globe, Mail, ShoppingCart, Truck, FileText, 
   CheckCircle, XCircle, Info, Send, ArrowRight, Search, Building2, Package, 
@@ -44,12 +45,14 @@ export default function App({lab=null}) {
   const saved=lab?.member?.snapshot||{},room=lab?.room,studentName=lab?.member?.display_name||'Analista de Suprimentos';
   const [currentTab,setCurrentTab]=useState(saved.currentTab??0);
   const [mailSection,setMailSection]=useState('purchases');
+  const [selectedReport,setSelectedReport]=useState(null),[reportEditor,setReportEditor]=useState(false);
   const reportMail=useStudentReportMail(lab);
   const unreadReports=reportMail.rows.filter(d=>!d.read_at&&!d.replied_at).length;
   const [isMissionControlOpen,setIsMissionControlOpen]=useState(false);
   const [activeKpiModal,setActiveKpiModal]=useState(null);
   const [kpis,setKpis]=useState(saved.kpis||{budget:150000,saving:14500,serviceLevel:98,occupation:45});
   const [requisitions,setRequisitions]=useState(()=>saved.requisitions?(saved.operations?saved.requisitions:saved.requisitions.map(r=>({...r,status:'Pendente'}))):INITIAL_RCS);
+  const alerts=useOperationalAlerts(reportMail.rows,requisitions);
   const [selectedRcId,setSelectedRcId]=useState(saved.selectedRcId||INITIAL_RCS[0].id);
   const [operations,setOperations]=useState(saved.operations||{});
   const [inboundStage,setInboundStage]=useState(saved.inboundStage??room?.inbound_stage??1);
@@ -169,6 +172,7 @@ export default function App({lab=null}) {
 
         {/* Perfil do Usuário / Analista */}
         <div className="flex items-center gap-4">
+          <OperationalAlerts alerts={alerts} onOpen={a=>{if(a.type==='report'){setSelectedReport(a.id);setReportEditor(false);setMailSection('reports');handleSwitchTab(4)}else{const rc=requisitions.find(r=>r.id===a.id);if(rc)handleSelectRcForMrp(rc)}}}/>
           <div className="text-right hidden sm:block">
             <span className="font-bold text-slate-800 text-xs block">{studentName}</span>
             <span className="text-xs text-slate-500">{room ? room.title : "Analista de Suprimentos Pleno • Matrícula #4829"}</span>
@@ -441,7 +445,7 @@ export default function App({lab=null}) {
           )}
 
           {currentTab===4&&<nav className="flex flex-wrap gap-2 mb-5 border-b border-slate-200 pb-3" aria-label="Seções do Webmail"><button type="button" onClick={()=>setMailSection('purchases')} className={'rounded-lg px-4 py-2 text-sm font-semibold border '+(mailSection==='purchases'?'bg-emerald-100 text-emerald-900 border-emerald-500':'bg-white border-slate-200')}>Negociação de compras</button><button type="button" onClick={()=>setMailSection('reports')} className={'rounded-lg px-4 py-2 text-sm font-semibold border '+(mailSection==='reports'?'bg-emerald-100 text-emerald-900 border-emerald-500':'bg-white border-slate-200')}>Demandas gerenciais {unreadReports>0&&'('+unreadReports+')'}</button></nav>}
-          {currentTab===4&&mailSection==='reports'&&<ReportInbox mail={reportMail} studentName={studentName} onInventory={()=>handleSwitchTab(7)}/>}
+          {currentTab===4&&mailSection==='reports'&&<ReportInbox mail={reportMail} studentName={studentName} selectedId={selectedReport} onSelect={setSelectedReport} editorOpen={reportEditor} onEditor={setReportEditor} onInventory={()=>handleSwitchTab(7)}/>}
           {currentTab>=2&&currentTab<=5&&(currentTab!==4||mailSection==='purchases')&&<ProcurementFlow tab={currentTab} rc={activeRc} requisitions={requisitions} onSelect={selectRC} op={op} onUpdate={onUpdate} onAdvance={idx=>{if(idx===4)setMailSection('purchases');handleSwitchTab(idx)}} onIssue={issueOrder} room={room} budget={kpis.budget} studentName={studentName}/>}
           {currentTab===7&&<InventoryHistory orders={orders}/>}
           {currentTab===6&&<Inbound orders={orders} room={room} inboundStage={inboundStage} inboundSecondsLeft={inboundSecondsLeft} onOpenOrder={id=>{selectRC(id);handleSwitchTab(5)}}/>}
