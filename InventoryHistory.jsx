@@ -3,6 +3,7 @@ import {Package, Search, CalendarDays} from 'lucide-react';
 import {CATEGORIES} from './procurement.js';
 import {INVENTORY_HISTORY,inventoryPosition} from './inventoryHistory.js';
 import InventoryABC from './InventoryABC.jsx';
+import InventoryOperations from './InventoryOperations.jsx';
 const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const qty=n=>n.toLocaleString('pt-BR');
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -44,8 +45,8 @@ export default function InventoryHistory({orders=[]}){
  const [view,setView]=useState('history');
  return <div className="space-y-5">
    <nav aria-label="Inteligência de estoques" className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-    {[['history','Histórico e saldo'],['abc','Curva ABC']].map(([id,label])=><button type="button" key={id} aria-current={view===id?'page':undefined} className={'rounded-lg px-4 py-2 text-sm font-semibold border '+(view===id?'bg-emerald-100 border-emerald-500 text-emerald-900':'bg-white border-slate-200 text-slate-600 hover:bg-slate-50')} onClick={()=>setView(id)}>{label}</button>)}
+    {[['history','Histórico e saldo'],['operations','Histórico operacional'],['abc','Curva ABC']].map(([id,label])=><button type="button" key={id} aria-current={view===id?'page':undefined} className={'rounded-lg px-4 py-2 text-sm font-semibold border '+(view===id?'bg-emerald-100 border-emerald-500 text-emerald-900':'bg-white border-slate-200 text-slate-600 hover:bg-slate-50')} onClick={()=>setView(id)}>{label}</button>)}
    </nav>
-   {view==='history'?<HistoryDetail orders={orders}/>:<InventoryABC/>}
+   {view==='history'?<HistoryDetail orders={orders}/>:view==='operations'?<InventoryOperations/>:<InventoryABC/>}
  </div>
 }

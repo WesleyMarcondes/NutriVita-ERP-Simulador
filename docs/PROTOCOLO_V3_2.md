@@ -73,3 +73,7 @@ O docente confirmou o ajuste pedagógico do MRP. Esta etapa implementa a anális
 - Testes: 18 casos automatizados (incluindo 4 do ABC), compilação Vite aprovada; aviso não bloqueante de tamanho do bundle.
 - Validação manual: ABC01 abrir a aba e conferir total e última linha 100%; ABC02 alterar limites para 70/90 e restaurar; ABC03 filtrar classe e buscar SKU, conferir ranking global preservado; ABC04 conferir histórico e MRP após navegar; ABC05 conferir Pareto e as classes de fronteira em desktop e mobile.
 - Próxima etapa: interface pedagógica com dados parcialmente preenchidos, ordenação, cálculos e validação das respostas, antes de integrar políticas de estoque/compras e painel docente.
+
+## Módulo de demandas e relatórios: nova sequência de desenvolvimento
+
+O docente aprovou a análise ABC, solicitou demandas profissionais por email e escolheu geração manual/automática, editor interno, avaliação híbrida e distribuição configurável. A base foi ampliada na fase 1 conforme [Plano de demandas e relatórios](PLANO_DEMANDAS_RELATORIOS.md). A fase 2 deste novo plano é o motor de indicadores por período; a interface avaliativa e o painel docente serão implementados depois das respectivas dependências.

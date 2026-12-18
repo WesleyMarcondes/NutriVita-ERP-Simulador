@@ -1,0 +1,27 @@
+# NutriVita ERP — Plano de demandas e relatórios gerenciais
+
+Decisões validadas pelo docente: geração automática e manual; editor de relatório interno; avaliação híbrida (cálculos pelo sistema e análise pelo docente); distribuição configurável pelo professor. O aluno receberá a demanda pelo Webmail simulado, consultará os registros de estoque, elaborará um relatório e responderá ao superior. Os modos profissional e aprendizagem serão configuráveis pela turma em etapa posterior.
+
+## Fase 1 — Ampliação da base (operacional-v1)
+
+- 48 materiais, 576 registros mensais e 12.672 fechamentos diários de estoque (22 dias úteis simulados por mês, não datas civis).
+- 7.895 registros operacionais: 1.306 entradas, 6.459 saídas, 52 baixas por perdas e 78 ocorrências de ruptura. 6.384 requisições distintas; uma requisição pode gerar atendimento parcial e complemento.
+- Saldo inicial do mês = saldo final do mês anterior; saldo final = saldo inicial + entradas − consumo − perdas. Saldos não negativos; o saldo de dezembro reconcilia com a posição inicial do exercício atual por SKU. Nenhuma transação real ou dado de turma é criado.
+- As saídas de consumo reconciliam exatamente com as quantidades e os custos históricos da versão anterior (R$ 10.758.553,48 no total anual; Curva ABC inalterada). Perdas não compõem o consumo histórico da ABC. Valores históricos de posição usam o custo unitário de referência de cada mês, não custo contábil médio de aquisição.
+- Entradas, perdas, requisições, rupturas e fechamentos são dados sintéticos determinísticos. Avarias/perdas têm justificativa; rupturas indicam demanda não atendida imediatamente, e a quantidade pendente é atendida no próximo dia útil, sem duplicar saídas ou reduzir o estoque pela ocorrência. O identificador de requisição permite distinguir frequência de pedidos da frequência de saídas.
+- Evidências de criticidade para cada SKU: efeito operacional da falta, existência/necessidade de homologação de alternativa, tolerância em dias e contexto técnico; ainda não há classificação XYZ/VED.
+- Dados preparados para giro (soma do saldo diário / dias úteis, por SKU ou valor financeiro), cobertura (saldo final e consumo médio), frequência, consumo, perdas e ruptura por intervalo inclusivo de meses. Não somar quantidades entre unidades diferentes.
+- Na interface: Inteligência de Estoques > Histórico operacional, busca por SKU/categoria, período inicial/final, resumo reconciliado, tabela mensal, livro por mês e tipo, saldos diários e evidências. O indicador visual da ABC foi substituído por texto descritivo para evitar aparência de botão.
+- Validação automatizada: 24 testes aprovados, build Vite aprovado. Teste manual: conferir a equação de saldo para uma seleção, alterar período, abrir o mês no livro e filtrar por tipo; verificar que as rupturas não baixam estoque e as saídas posteriores correspondem; consultar saldos diários e evidências; confirmar ABC e fluxo de compras inalterados.
+
+## Fases seguintes, após validação
+
+2. Motor de indicadores e seleção de períodos: ABC por período, cobertura, giro, frequência e evidências para criticidade; regras e unidades documentadas; filtros e gráficos.
+3. Central de demandas e Webmail: geração manual e automática, seleção de período/indicadores/prazo/solicitante, distribuição geral/individual/selecionada pelo professor, recebimento e resposta no email simulado.
+4. Editor interno: identificação, metodologia, cálculos/tabelas, gráficos, análise e recomendações, rascunho e entrega.
+5. Modo aprendizagem versus profissional: visibilidade configurável, cálculo manual, validação e correção, sem alterar o fluxo MRP.
+6. Avaliação híbrida: pesos editáveis; sugestão inicial de 50 pontos de validação objetiva e 50 de análise, recomendações e apresentação pelo professor. Persistir e autorizar acesso por turma/membro, com revisão das políticas de segurança e testes.
+7. Exportação PDF e histórico de desempenho.
+8. Testes integrados e aceite, antes de publicação em produção.
+
+As fases posteriores ainda não foram implementadas. Manter a branch de testes separada, sem alterar os dados de turma.

@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {Search,BarChart3} from 'lucide-react';
+import {Search} from 'lucide-react';
 import {annualConsumption,classifyABC,ABC_DEFAULTS,validThresholds} from './inventoryABC.js';
 const money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const pct=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
@@ -39,7 +39,7 @@ export default function InventoryABC(){
   return <section className="space-y-5" aria-label="Curva ABC de consumo">
     <header className="flex flex-wrap justify-between gap-3 items-start">
       <div><h1 className="text-2xl font-bold text-slate-900">Curva ABC de consumo</h1><p className="text-sm text-slate-500 mt-1">Priorize materiais pelo valor financeiro consumido nos 12 meses do cenário.</p></div>
-      <span className="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700"><BarChart3 size={17} className="text-teal-700"/> Análise automática</span>
+      <p className="text-xs text-slate-500">Resultados calculados automaticamente a partir do histórico.</p>
     </header>
     <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-end justify-between gap-4">
       <div><p className="text-sm text-slate-500">Valor anual de consumo · {annual.length} materiais</p><p className="text-2xl font-bold text-slate-900 tabular-nums">{money(result.totalCents)}</p><p className="text-xs text-slate-500 mt-1">Quantidade consumida × custo unitário de cada mês, somados no ano.</p></div>
