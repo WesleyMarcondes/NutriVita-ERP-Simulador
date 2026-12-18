@@ -25,3 +25,13 @@ Decisões validadas pelo docente: geração automática e manual; editor de rela
 8. Testes integrados e aceite, antes de publicação em produção.
 
 As fases posteriores ainda não foram implementadas. Manter a branch de testes separada, sem alterar os dados de turma.
+
+## Fase 2 — Indicadores por período (implementada e aguardando aceite manual)
+
+- O docente validou a fase 1. ABC e Indicadores compartilham o intervalo inclusivo de meses (1 a 12); o padrão é janeiro a dezembro. O motor `analyzeInventoryPeriod` centraliza resultados e será reutilizado nas futuras demandas e correções.
+- Giro físico por SKU = consumo / média dos saldos diários de fechamento. Giro financeiro global = consumo valorizado / média da posição financeira diária. Cobertura, em dias úteis = saldo final / consumo médio diário. Não anualizar o giro do intervalo.
+- PQR por requisições distintas por mês: P ≥ 14, Q ≥ 7 e < 14, R < 7. Limites inteiros editáveis (1 ≤ Q < P ≤ 22). Regra didática inicial proposta, não universal; atendimentos parciais não contam como novas requisições.
+- Perdas por SKU = perdas em quantidade / (consumo + perdas). Global: mesma relação em valor histórico. Ruptura = requisições atrasadas / requisições distintas. Não arredondar antes de calcular/classificar; sem denominador, resultado não aplicável.
+- Interface: Curva ABC por período e nova aba Indicadores (giro e cobertura, frequência PQR, perdas e rupturas), gráficos de oito materiais, busca, categoria, ordenação e filtros PQR. Totais globais independentes dos filtros. Criticidade continua baseada nas evidências do histórico operacional, sem atribuição automática de XYZ/VED nesta fase.
+- Referências anuais: R$ 10.758.553,48 de consumo, giro financeiro 39,96, 6.384 requisições, 78 rupturas (1,22%), R$ 6.687,51 de perdas. Em janeiro: MP-001, 1.980 kg consumidos, consumo diário 90 kg, saldo final 945 kg, cobertura 10,50 dias úteis, giro físico 3,20.
+- 29 testes automatizados aprovados (inclusive todos os 78 intervalos possíveis e renderização dos três painéis); build Vite aprovado. Validação manual sugerida: selecionar janeiro, conferir MP-001, alternar para ABC e verificar período preservado; mudar PQR para 10/4, restaurar e filtrar; verificar perdas/rupturas e o fluxo de compras. O modo de aprendizagem e o Webmail serão etapas posteriores.

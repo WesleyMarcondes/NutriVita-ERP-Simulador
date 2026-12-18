@@ -77,3 +77,7 @@ O docente confirmou o ajuste pedagógico do MRP. Esta etapa implementa a anális
 ## Módulo de demandas e relatórios: nova sequência de desenvolvimento
 
 O docente aprovou a análise ABC, solicitou demandas profissionais por email e escolheu geração manual/automática, editor interno, avaliação híbrida e distribuição configurável. A base foi ampliada na fase 1 conforme [Plano de demandas e relatórios](PLANO_DEMANDAS_RELATORIOS.md). A fase 2 deste novo plano é o motor de indicadores por período; a interface avaliativa e o painel docente serão implementados depois das respectivas dependências.
+
+### Fase 2 de demandas — Indicadores por período
+
+Implementação somente leitura sobre a base operacional validada. ABC e Indicadores compartilham a seleção de período; giro, cobertura, frequência PQR, perdas e rupturas utilizam o mesmo motor de cálculo. Novas fórmulas, condições e referências constam no plano de demandas. 29 testes e build aprovados; não há migração de banco ou alteração no fluxo MRP. A próxima fase, após aceite manual, será a central de demandas e Webmail simulado.
