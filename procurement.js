@@ -127,6 +127,13 @@ export function auditResult(supplier,answers,justification){
  return {valid:!missing.length&&!errors.length&&String(justification??'').trim().length>=12,score,approved:score>=80&&!critical,errors:errors.map(c=>c.label),missing:missing.length,critical};
 }
 export function mrpExpected(rc,p=productFor(rc)){return {cm:p.cm,lt:p.lt,emin:p.cm*p.safety,lote:quantityFor(rc,p)}}
+// Informações de origem do cenário. A decomposição em dias e complemento
+// permite reconstruir qualquer quantidade inteira de RC sem arredondar.
+export function mrpScenario(rc,p=productFor(rc)){
+ const lot=quantityFor(rc,p),periodDays=5;
+ return {periodDays,periodDemand:p.cm*periodDays,deliveryDay:p.lt,safetyDays:p.safety,lotCoverageDays:Math.floor(lot/p.cm),lotRemainder:lot%p.cm};
+}
+
 export function mrpValues(input){const {cm=0,lt=0,emin=0,lote=0}=input||{};return {cm:num(cm)||0,lt:num(lt)||0,emin:num(emin)||0,lote:num(lote)||0,pp:(num(cm)||0)*(num(lt)||0)+(num(emin)||0),emax:(num(emin)||0)+(num(lote)||0)}}
 export function validateMRP(rc,input){const e=mrpExpected(rc);return Object.keys(e).every(k=>num(input[k])===e[k])}
 export function termsFor(s){return s.currency==='USD'?['FOB','CIF']:['Frete incluso','Frete por conta do comprador']}

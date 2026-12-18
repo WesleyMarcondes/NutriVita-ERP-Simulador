@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PRODUCTS,INITIAL_RCS,makeRC,productFor,suppliersFor,auditResult,CRITERIA,mrpExpected,validateMRP,mrpValues,initialQuote,termsFor,negotiate,quoteRate,quoteTotal,checkPO} from '../procurement.js';
+import {PRODUCTS,INITIAL_RCS,makeRC,productFor,suppliersFor,auditResult,CRITERIA,mrpExpected,mrpScenario,validateMRP,mrpValues,initialQuote,termsFor,negotiate,quoteRate,quoteTotal,checkPO} from '../procurement.js';
 
 test('48 SKUs and 6 starter RCs have distinct IDs, groups and valid replenishment parameters',()=>{
  assert.equal(PRODUCTS.length,48);assert.equal(new Set(PRODUCTS.map(p=>p.id)).size,48);assert.equal(INITIAL_RCS.length,6);
@@ -45,4 +45,14 @@ test('purchase order checks all source fields and homologation, not just a submi
  assert.deepEqual(checkPO(form,rc,agreement,true),[]);
  for(const [key,value] of Object.entries({supplier:'outro',product:'outro',qty:1,currency:'EUR',price:0,freight:999,lead:1,payment:1,term:'outro',address:'outro',notes:''}))assert(checkPO({...form,[key]:value},rc,agreement,true).length,key);
  assert(checkPO(form,rc,agreement,false).length);assert(checkPO(form,rc,null,true).length);
+});
+
+test('comunicados do MRP permitem recuperar dados exatos de todos os materiais e RCs personalizadas',()=>{
+ for(const p of PRODUCTS) for(const quantity of [p.lot,1,p.cm+1,p.cm*7,99999]){
+  const rc=makeRC(p.id,{id:'TEST',quantity}),s=mrpScenario(rc),cm=s.periodDemand/s.periodDays;
+  const answer={cm,lt:s.deliveryDay,emin:cm*s.safetyDays,lote:cm*s.lotCoverageDays+s.lotRemainder};
+  assert.deepEqual(answer,mrpExpected(rc));
+  assert(validateMRP(rc,answer));
+  assert(s.lotRemainder>=0&&s.lotRemainder<cm);
+ }
 });

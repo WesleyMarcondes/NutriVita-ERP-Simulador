@@ -51,3 +51,12 @@ Cada etapa terá seu próprio protocolo automatizado, regressão, teste manual e
 - Novos itens integrados ao cadastro de RC, planejamento e cotação com os grupos de fornecedores já existentes. Preços, consumos, lead times e lotes são hipóteses didáticas, não cotações reais.
 - Validação local: 12 testes automatizados e build Vite aprovados. Os casos manuais M01–M07 passam a considerar 48 materiais e 576 registros; acrescente M08: confrontar o custo mensal e o total anual; M09: concluir um recebimento e verificar aumento do saldo e valor do SKU, sem alterar o histórico.
 - Próxima etapa: motor ABC, após aceite do docente no preview integrado.
+
+## Ajuste pedagógico da calculadora MRP
+
+O docente informou que os testes da versão com 48 SKUs e custos funcionaram aparentemente bem. Antes do motor ABC, solicitou que a etapa 2 (calculadora) apresente os dados de modo menos explícito.
+
+- O aluno interpreta comunicados do PCP (demanda prevista de cinco dias úteis), Suprimentos (data relativa D0 até recebimento), Almoxarifado (dias de proteção) e Área solicitante (dias completos de cobertura do lote e complemento quando necessário).
+- O complemento é exato, inclusive para RCs personalizadas não divisíveis pelo consumo diário ou inferiores a um dia de consumo. A quantidade aprovada na RC, a validação e o fluxo de compras permanecem idênticos.
+- Campos continuam vazios nas requisições novas; fórmulas de PP/EMax ficam recolhidas como apoio opcional; gráfico e indicadores continuam atualizando de acordo com a entrada do aluno.
+- Teste manual: selecionar uma RC nova, reconstruir os quatro parâmetros sem consultar respostas, verificar rejeição de valores incorretos e validar os corretos; repetir com quantidade não múltipla do consumo e conferir a etapa de homologação.
