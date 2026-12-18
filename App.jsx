@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {INITIAL_RCS,CATEGORIES,productFor} from './procurement.js';
 import {DemandForm,ProcurementFlow,Inbound} from './ProcurementFlow.jsx';
 import InventoryHistory from './InventoryHistory.jsx';
+import {ReportInbox,useStudentReportMail} from './ReportMail.jsx';
 import { 
   LayoutDashboard, Calculator, Globe, Mail, ShoppingCart, Truck, FileText, 
   CheckCircle, XCircle, Info, Send, ArrowRight, Search, Building2, Package, 
@@ -42,6 +43,9 @@ const KPI_HELP = {
 export default function App({lab=null}) {
   const saved=lab?.member?.snapshot||{},room=lab?.room,studentName=lab?.member?.display_name||'Analista de Suprimentos';
   const [currentTab,setCurrentTab]=useState(saved.currentTab??0);
+  const [mailSection,setMailSection]=useState('purchases');
+  const reportMail=useStudentReportMail(lab);
+  const unreadReports=reportMail.rows.filter(d=>!d.read_at&&!d.replied_at).length;
   const [isMissionControlOpen,setIsMissionControlOpen]=useState(false);
   const [activeKpiModal,setActiveKpiModal]=useState(null);
   const [kpis,setKpis]=useState(saved.kpis||{budget:150000,saving:14500,serviceLevel:98,occupation:45});
@@ -72,7 +76,7 @@ export default function App({lab=null}) {
   }
   function handleSwitchTab(idx){setCurrentTab(idx);if(idx===6)setHasFollowupBadge(false)}
   function selectRC(id){setSelectedRcId(id);const r=requisitions.find(x=>x.id===id);if(r?.status==='Pendente')setStatus(id,'Em Análise no MRP')}
-  function handleSelectRcForMrp(rc){selectRC(rc.id);const o=operations[rc.id]||{};handleSwitchTab(o.po?5:o.agreement?5:Object.values(o.audits||{}).some(a=>a.approved)?4:o.mrpValid?3:2)}
+  function handleSelectRcForMrp(rc){setMailSection('purchases');selectRC(rc.id);const o=operations[rc.id]||{};handleSwitchTab(o.po?5:o.agreement?5:Object.values(o.audits||{}).some(a=>a.approved)?4:o.mrpValid?3:2)}
   const issueLock=useRef(new Set());
   function issueOrder(po){
     if(!activeRc||op.po||issueLock.current.has(po.rcId)||po.total>kpis.budget)return;
@@ -240,6 +244,7 @@ export default function App({lab=null}) {
               <div className="flex items-center gap-3">
                 <Mail size={16} className={currentTab === 4 ? 'text-emerald-700' : 'text-slate-500'} />
                 <span>4. Webmail Corporativo</span>
+                {unreadReports>0&&<span aria-label={unreadReports+' demandas não lidas'} className="rounded-full bg-blue-100 text-blue-800 text-xs px-2 py-0.5">{unreadReports}</span>}
               </div>
   
             </button>
@@ -435,7 +440,9 @@ export default function App({lab=null}) {
             </div>
           )}
 
-          {currentTab>=2&&currentTab<=5&&<ProcurementFlow tab={currentTab} rc={activeRc} requisitions={requisitions} onSelect={selectRC} op={op} onUpdate={onUpdate} onAdvance={handleSwitchTab} onIssue={issueOrder} room={room} budget={kpis.budget} studentName={studentName}/>}
+          {currentTab===4&&<nav className="flex flex-wrap gap-2 mb-5 border-b border-slate-200 pb-3" aria-label="Seções do Webmail"><button type="button" onClick={()=>setMailSection('purchases')} className={'rounded-lg px-4 py-2 text-sm font-semibold border '+(mailSection==='purchases'?'bg-emerald-100 text-emerald-900 border-emerald-500':'bg-white border-slate-200')}>Negociação de compras</button><button type="button" onClick={()=>setMailSection('reports')} className={'rounded-lg px-4 py-2 text-sm font-semibold border '+(mailSection==='reports'?'bg-emerald-100 text-emerald-900 border-emerald-500':'bg-white border-slate-200')}>Demandas gerenciais {unreadReports>0&&'('+unreadReports+')'}</button></nav>}
+          {currentTab===4&&mailSection==='reports'&&<ReportInbox mail={reportMail} studentName={studentName} onInventory={()=>handleSwitchTab(7)}/>}
+          {currentTab>=2&&currentTab<=5&&(currentTab!==4||mailSection==='purchases')&&<ProcurementFlow tab={currentTab} rc={activeRc} requisitions={requisitions} onSelect={selectRC} op={op} onUpdate={onUpdate} onAdvance={idx=>{if(idx===4)setMailSection('purchases');handleSwitchTab(idx)}} onIssue={issueOrder} room={room} budget={kpis.budget} studentName={studentName}/>}
           {currentTab===7&&<InventoryHistory orders={orders}/>}
           {currentTab===6&&<Inbound orders={orders} room={room} inboundStage={inboundStage} inboundSecondsLeft={inboundSecondsLeft} onOpenOrder={id=>{selectRC(id);handleSwitchTab(5)}}/>}
         </main>

@@ -81,3 +81,7 @@ O docente aprovou a análise ABC, solicitou demandas profissionais por email e e
 ### Fase 2 de demandas — Indicadores por período
 
 Implementação somente leitura sobre a base operacional validada. ABC e Indicadores compartilham a seleção de período; giro, cobertura, frequência PQR, perdas e rupturas utilizam o mesmo motor de cálculo. Novas fórmulas, condições e referências constam no plano de demandas. 29 testes e build aprovados; não há migração de banco ou alteração no fluxo MRP. A próxima fase, após aceite manual, será a central de demandas e Webmail simulado.
+
+### Fase 3 de demandas — Central e Webmail
+
+Nova tabela independente para solicitações gerenciais e caixas individuais, com segurança RLS testada em transação revertida. Composição manual/automática e distribuição por professor, resposta textual única e acompanhamento; demonstração local. 34 testes e build aprovados. O editor interno de relatórios fica para fase 4. Produção/main não alterada.
